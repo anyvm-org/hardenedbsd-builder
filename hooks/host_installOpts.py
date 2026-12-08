@@ -152,6 +152,12 @@ echo 'PermitRootLogin yes' >> /etc/ssh/sshd_config
 echo 'PermitEmptyPasswords yes' >> /etc/ssh/sshd_config
 echo 'AcceptEnv *' >> /etc/ssh/sshd_config
 echo 'StrictModes no' >> /etc/ssh/sshd_config
+# UseDNS no: this sshd defaults to UseDNS yes and reverse-resolves the
+# client before its banner. Under anyvm the client is the slirp gateway
+# (192.168.122.2) and slirp forwards the PTR query to the host resolver;
+# on WSL's DNS tunneling that takes 5-10 s, longer than anyvm's 5 s boot
+# probe (freebsd 15.1, measured: banner after 8.1 s, 0.0 s with UseDNS no).
+echo 'UseDNS no' >> /etc/ssh/sshd_config
 mkdir -p /root/.ssh
 chmod 700 /root/.ssh
 cat > /root/.ssh/authorized_keys <<'KEYS'
